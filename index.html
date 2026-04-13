@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LanaQuest: Diário de Batalha</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Tema Escuro (Padrão) */
+            --bg-main: #0b0c10;
+            --bg-card: #1f2833;
+            --bg-card-inner: rgba(0, 0, 0, 0.4);
+            --text-main: #ffffff;
+            --text-sec: #9ca3af;
+            --border-color: #374151;
+            --input-bg: #0b0c10;
+            
+            --neon-pink: #ff2a6d;
+            --neon-cyan: #05d9e8;
+            --neon-purple: #b026ff;
+            --bronze: #cd7f32;
+            --silver: #c0c0c0;
+            --gold: #ffd700;
+        }
+
+        body.theme-light {
+            /* Tema Claro */
+            --bg-main: #f3f4f6;
+            --bg-card: #ffffff;
+            --bg-card-inner: #f9fafb;
+            --text-main: #1f2937;
+            --text-sec: #6b7280;
+            --border-color: #d1d5db;
+            --input-bg: #ffffff;
+
+            --neon-pink: #e11d48;
+            --neon-cyan: #0284c7;
+            --neon-purple: #9333ea;
+        }
+
+        body.theme-pink {
+            /* Tema Britney Diva */
+            --bg-main: #fdf2f8;
+            --bg-card: #fbcfe8;
+            --bg-card-inner: #f9a8d4;
+            --text-main: #831843;
+            --text-sec: #be185d;
+            --border-color: #f472b6;
+            --input-bg: #fdf2f8;
+
+            --neon-pink: #e11d48;
+            --neon-cyan: #c026d3;
+            --neon-purple: #9333ea;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            -webkit-tap-highlight-color: transparent;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        h1, h2, h3, .font-gamer {
+            font-family: 'Orbitron', sans-serif;
+        }
+        .neon-text-pink { color: var(--neon-pink); text-shadow: 0 0 5px var(--neon-pink), 0 0 10px var(--neon-pink); }
+        .neon-text-cyan { color: var(--neon-cyan); text-shadow: 0 0 5px var(--neon-cyan), 0 0 10px var(--neon-cyan); }
+        .neon-border { border: 1px solid var(--neon-cyan); box-shadow: 0 0 10px rgba(5, 217, 232, 0.2); }
+        
+        .card-quest {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+        .card-quest:active { transform: scale(0.98); }
+        
+        .checkbox-custom {
+            appearance: none;
+            width: 28px;
+            height: 28px;
+            border: 2px solid var(--neon-cyan);
+            border-radius: 6px;
+            background: transparent;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .checkbox-custom:checked {
+            background: var(--neon-cyan);
+            box-shadow: 0 0 12px var(--neon-cyan);
+        }
+        .checkbox-custom:checked::after {
+            content: '✔';
+            position: absolute;
+            color: #fff;
+            font-weight: 900;
+            font-size: 18px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        /* Classe para checkbox desativado (Dia Salvo) */
+        .checkbox-custom:disabled {
+            border-color: var(--text-sec);
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        .checkbox-custom:disabled:checked {
+            background: var(--text-sec);
+            box-shadow: none;
+        }
+        
+        .input-cyber {
+            background: var(--input-bg);
+            border: 1px solid var(--neon-pink);
+            color: var(--text-main);
+            text-align: center;
+            outline: none;
+            font-size: 16px;
+        }
+        .input-cyber:focus { box-shadow: 0 0 8px var(--neon-pink); }
+        .input-cyber:disabled {
+            border-color: var(--text-sec);
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .lvl-none { color: var(--text-sec); }
+        .lvl-bronze { color: var(--bronze); text-shadow: 0 0 8px var(--bronze); }
+        .lvl-silver { color: var(--silver); text-shadow: 0 0 8px var(--silver); }
+        .lvl-gold { color: var(--gold); text-shadow: 0 0 8px var(--gold); }
+        
+        .progress-container { width: 100%; background-color: var(--bg-card-inner); border-radius: 999px; overflow: hidden; height: 16px; border: 1px solid var(--border-color); }
+        .progress-bar { height: 100%; transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.5s ease; }
+
+        @keyframes slideUp {
+            0% { transform: translateY(100px); opacity: 0; }
+            10% { transform: translateY(0); opacity: 1; }
+            90% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(-50px); opacity: 0; }
+        }
+        .toast { animation: slideUp 3.5s ease-in-out forwards; }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-5px) rotate(-5deg); }
+            40% { transform: translateX(5px) rotate(5deg); }
+            60% { transform: translateX(-5px) rotate(-5deg); }
+            80% { transform: translateX(5px) rotate(5deg); }
+        }
+        .animate-shake { animation: shake 0.5s ease-in-out; }
+        
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 10px var(--neon-cyan); border-color: var(--neon-cyan); }
+            50% { box-shadow: 0 0 25px var(--neon-cyan); border-color: #fff; }
+        }
+        .loot-box-ready { 
+            animation: pulseGlow 1.5s infinite; 
+            cursor: pointer;
+            background: var(--bg-card);
+        }
+        .loot-box-ready:hover { transform: scale(1.02); }
+
+        .hide-scroll::-webkit-scrollbar { display: none; }
+        .hide-scroll { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+    <!-- Script para aplicar o tema antes da tela renderizar, evitando piscar escuro -->
+    <script>
+        const themes = ['theme-dark', 'theme-light', 'theme-pink'];
+        let currentThemeIndex = parseInt(localStorage.getItem('lana_theme_index')) || 0;
+        document.documentElement.className = themes[currentThemeIndex];
+        window.addEventListener('DOMContentLoaded', () => {
+            document.body.className = themes[currentThemeIndex];
+        });
+    </script>
+</head>
+<body class="min-h-screen overflow-x-hidden pb-24 relative">
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-20 left-0 right-0 z-50 flex flex-col items-center gap-2 pointer-events-none px-4"></div>
+
+    <!-- MAIN CONTAINER -->
+    <main class="w-full max-w-xl mx-auto px-5 pt-6 flex flex-col relative">
+
+        <!-- Header -->
+        <header class="text-center mb-4">
+            <h1 class="text-4xl font-black neon-text-pink mb-1 tracking-wider uppercase">Lana Quest</h1>
+            <p class="text-sm text-[var(--text-sec)] font-gamer tracking-widest">DIÁRIO DE BATALHA DA LANA</p>
+        </header>
+
+        <!-- Status & Actions Bar -->
+        <div class="w-full flex justify-between items-center mb-6 z-40">
+            <button onclick="window.toggleTheme()" class="w-12 h-12 shrink-0 rounded-full bg-[var(--bg-card)] border-2 border-[var(--border-color)] flex items-center justify-center text-2xl shadow-lg active:scale-95 transition-transform" title="Trocar Tema">
+                🎨
+            </button>
+            
+            <p id="cloudStatus" class="flex-1 text-[10px] sm:text-xs text-[var(--text-sec)] font-bold tracking-widest text-center px-2">💾 MODO OFFLINE (LOCAL)</p>
+            
+            <button onclick="window.openBackupModal()" class="w-12 h-12 shrink-0 rounded-full bg-[var(--bg-card)] border-2 border-[var(--border-color)] flex items-center justify-center text-2xl shadow-lg active:scale-95 transition-transform" title="Configurações">
+                ⚙️
+            </button>
+        </div>
+
+        <!-- Stats Panel -->
+        <div class="bg-[var(--bg-card)] rounded-2xl p-5 mb-6 neon-border transition-colors">
+            <div class="flex justify-between items-end mb-4">
+                <div>
+                    <p class="text-[var(--text-sec)] uppercase tracking-wider text-xs mb-1">XP Atual</p>
+                    <div class="text-4xl font-gamer neon-text-cyan leading-none" id="totalPoints">0</div>
+                </div>
+                <div class="text-right">
+                    <p class="text-[var(--text-sec)] uppercase tracking-wider text-xs mb-1">Status Diário</p>
+                    <div class="text-2xl font-gamer lvl-none leading-none" id="currentLevel">Iniciante</div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="relative pt-2">
+                <div class="flex mb-1 items-center justify-between text-[10px] sm:text-xs text-[var(--text-sec)] font-gamer">
+                    <span>0</span>
+                    <span class="text-[var(--bronze)]">Bz(50)</span>
+                    <span class="text-[var(--silver)]">Pr(81)</span>
+                    <span class="text-[var(--gold)]">Ou(131)</span>
+                </div>
+                <div class="progress-container relative">
+                    <div id="progressBar" class="progress-bar" style="width: 0%; background-color: var(--text-sec);"></div>
+                    <div class="absolute top-0 h-full border-l border-[var(--border-color)]" style="left: 31.25%;"></div>
+                    <div class="absolute top-0 h-full border-l border-[var(--border-color)]" style="left: 50.62%;"></div>
+                    <div class="absolute top-0 h-full border-l border-[var(--border-color)]" style="left: 81.87%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- History Log -->
+        <div class="mb-8">
+            <h2 class="text-xl font-gamer text-[var(--text-main)] mb-3 flex items-center gap-2">
+                📜 Histórico Rápido
+            </h2>
+            <div class="flex gap-3 overflow-x-auto hide-scroll pb-2" id="historyLog">
+                <!-- Log Cards injected by JS -->
+            </div>
+            <button onclick="window.openCalendar()" class="w-full mt-3 py-3 bg-[var(--bg-card)] border-2 border-[var(--border-color)] rounded-xl text-[var(--text-main)] font-bold text-sm hover:border-[var(--neon-cyan)] transition-all flex items-center justify-center gap-2 active:scale-[0.98] shadow-md">
+                <span>VER CALENDÁRIO COMPLETO</span> 📅
+            </button>
+        </div>
+
+        <!-- Quests Grid -->
+        <h2 class="text-2xl font-gamer neon-text-cyan mb-4 flex items-center gap-2">
+            ⚔️ Missões
+        </h2>
+        <div class="flex flex-col gap-4 mb-8" id="questList">
+            <!-- Quests injected by JS -->
+        </div>
+
+        <!-- Rewards -->
+        <h2 class="text-2xl font-gamer neon-text-pink mb-4 flex items-center gap-2">
+            🎁 Recompensas Diárias
+        </h2>
+        <div class="bg-[var(--bg-card)] rounded-2xl p-4 sm:p-5 mb-8 border border-[var(--neon-pink)] shadow-[0_0_15px_rgba(255,42,109,0.15)] transition-colors">
+            <ul class="space-y-4" id="rewardsList">
+                <!-- Silver Reward (Loot Box) -->
+                <li class="flex items-center gap-4 p-3 sm:p-4 rounded-xl transition-all select-none" id="rewardSilver" onclick="window.openLootBox('silver')">
+                    <div class="text-3xl shrink-0" id="iconSilver">🔒</div>
+                    <div class="flex-1 min-w-0">
+                        <p class="font-bold text-[var(--text-main)] opacity-70 text-sm sm:text-base truncate" id="textSilver">Caixa Prata Trancada</p>
+                        <p class="text-xs text-[var(--text-sec)] mt-1 truncate" id="descSilver">Requisito: Bater Nível Prata hoje.</p>
+                        <p class="text-[10px] uppercase font-bold text-[var(--text-sec)] mt-2" id="statusSilver">Bloqueado</p>
+                    </div>
+                </li>
+                <!-- Gold Reward (Loot Box) -->
+                <li class="flex items-center gap-4 p-3 sm:p-4 rounded-xl transition-all select-none" id="rewardGold" onclick="window.openLootBox('gold')">
+                    <div class="text-3xl shrink-0" id="iconGold">🔒</div>
+                    <div class="flex-1 min-w-0">
+                        <p class="font-bold text-[var(--text-main)] opacity-70 text-sm sm:text-base truncate" id="textGold">Caixa Ouro Trancada</p>
+                        <p class="text-xs text-[var(--text-sec)] mt-1 truncate" id="descGold">Requisito: Bater Nível Ouro hoje.</p>
+                        <p class="text-[10px] uppercase font-bold text-[var(--text-sec)] mt-2" id="statusGold">Bloqueado</p>
+                    </div>
+                </li>
+                <!-- Sunday Reward -->
+                <li class="flex items-center gap-4 p-3 sm:p-4 rounded-xl bg-[var(--bg-card-inner)] border border-[var(--neon-purple)] transition-all" id="rewardSunday">
+                    <div class="text-3xl shrink-0">🛌</div>
+                    <div class="flex-1 min-w-0">
+                        <p class="font-bold text-[var(--neon-purple)] text-sm sm:text-base truncate">Vale-Descanso (Dom)</p>
+                        <p class="text-xs text-[var(--text-sec)] mt-1 truncate">Requisito: Metas da semana.</p>
+                        <p class="text-[10px] uppercase font-bold text-[var(--text-sec)] mt-2" id="statusSunday">Analisando dias...</p>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </main>
+
+    <!-- Fixed Bottom Button -->
+    <div class="fixed bottom-0 left-0 right-0 px-5 pb-5 pt-10 bg-gradient-to-t from-[var(--bg-main)] via-[var(--bg-main)] to-transparent z-40 flex justify-center pointer-events-none">
+        <button id="saveBtn" onclick="window.finishDay()" class="pointer-events-auto max-w-xl w-full py-4 rounded-xl font-gamer text-lg sm:text-xl bg-[var(--bg-main)] border-2 border-[var(--neon-cyan)] text-[var(--neon-cyan)] shadow-[0_0_15px_rgba(5,217,232,0.3)] active:bg-[var(--neon-cyan)] active:text-white transition-all">
+            SALVAR DIA E DORMIR
+        </button>
+    </div>
+
+    <!-- Calendar Modal -->
+    <div id="calendarModal" class="fixed inset-0 bg-black/90 hidden items-center justify-center z-50 p-4 backdrop-blur-md">
+        <div class="bg-[var(--bg-card)] border-2 border-[var(--neon-cyan)] p-4 sm:p-6 rounded-2xl max-w-md w-full shadow-[0_0_40px_rgba(5,217,232,0.3)] relative flex flex-col max-h-[90vh] overflow-y-auto transition-colors">
+            <button onclick="window.closeCalendar()" class="absolute top-4 right-4 text-[var(--text-sec)] hover:text-[var(--text-main)] text-2xl font-bold z-10 p-2">✖</button>
+            <h2 class="text-2xl font-gamer text-[var(--neon-pink)] mb-4 text-center mt-4">📅 MEU CALENDÁRIO</h2>
+
+            <div class="flex justify-between items-center mb-4 text-[var(--text-main)] bg-[var(--bg-card-inner)] rounded-xl p-2 border border-[var(--border-color)]">
+                <button onclick="window.changeMonth(-1)" class="p-2 hover:text-[var(--neon-pink)] font-bold text-xl px-4 rounded-lg active:scale-90 transition-transform">&lt;</button>
+                <h3 id="calendarMonthYear" class="text-lg font-bold uppercase tracking-widest text-center flex-1">MES ANO</h3>
+                <button onclick="window.changeMonth(1)" class="p-2 hover:text-[var(--neon-pink)] font-bold text-xl px-4 rounded-lg active:scale-90 transition-transform">&gt;</button>
+            </div>
+
+            <div class="grid grid-cols-7 gap-1 text-center text-[10px] sm:text-xs font-black text-[var(--text-sec)] mb-2">
+                <div>DOM</div><div>SEG</div><div>TER</div><div>QUA</div><div>QUI</div><div>SEX</div><div>SÁB</div>
+            </div>
+
+            <div id="calendarGrid" class="grid grid-cols-7 gap-1 sm:gap-2">
+                <!-- Cells generated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Backup/Config Modal -->
+    <div id="backupModal" class="fixed inset-0 bg-black/90 hidden items-center justify-center z-50 p-4 backdrop-blur-md">
+        <div class="bg-[var(--bg-card)] border-2 border-[var(--border-color)] p-5 sm:p-6 rounded-2xl max-w-md w-full max-h-[95vh] overflow-y-auto shadow-2xl relative transition-colors">
+            <button onclick="window.closeBackupModal()" class="absolute top-4 right-4 text-[var(--text-sec)] hover:text-[var(--text-main)] text-2xl p-2 z-10">✖</button>
+            <h2 class="text-2xl font-gamer text-[var(--text-main)] mb-2 mt-2">⚙️ Configurações</h2>
+            <p class="text-xs text-[var(--text-sec)] mb-6">Mantenha seu histórico 100% seguro.</p>
+            
+            <div class="mb-6 p-4 border border-[var(--border-color)] rounded-xl bg-[var(--bg-card-inner)]">
+                <label class="block text-sm text-[var(--neon-cyan)] font-bold mb-1">📧 E-MAIL DE BACKUP</label>
+                <p class="text-[10px] text-[var(--text-sec)] mb-2 leading-relaxed">Preencha seu e-mail. Ao salvar o dia, abriremos seu e-mail com o código pronto para envio!</p>
+                <input type="email" id="backupEmailInput" oninput="window.saveBackupEmail(this.value)" class="w-full bg-[var(--input-bg)] border border-[var(--border-color)] text-sm p-2 text-[var(--text-main)] rounded outline-none focus:border-[var(--neon-cyan)] box-border" placeholder="seu@email.com">
+            </div>
+
+            <div class="mb-4 w-full">
+                <label class="block text-xs text-[var(--neon-cyan)] font-bold mb-1">CÓDIGO MANUAL DO PROGRESSO</label>
+                <textarea id="backupCodeInput" rows="3" class="w-full bg-[var(--input-bg)] border border-[var(--border-color)] text-xs p-2 text-[var(--text-main)] rounded outline-none focus:border-[var(--neon-cyan)] box-border" placeholder="Seu código aparecerá aqui..."></textarea>
+            </div>
+            
+            <div class="flex gap-2">
+                <button onclick="window.generateBackup()" class="flex-1 bg-[var(--bg-card-inner)] border border-[var(--border-color)] text-[var(--text-main)] text-sm font-bold py-3 rounded hover:bg-[var(--border-color)] transition-all">GERAR</button>
+                <button onclick="window.copyBackup()" class="bg-[var(--neon-cyan)] text-black px-4 font-bold rounded text-sm hover:opacity-80 transition-all">COPIAR</button>
+            </div>
+            
+            <hr class="border-[var(--border-color)] my-6">
+            
+            <div class="mb-4 w-full">
+                <label class="block text-xs text-[var(--neon-pink)] font-bold mb-1">RESTAURAR PROGRESSO</label>
+                <p class="text-[10px] text-[var(--text-sec)] mb-2 leading-relaxed">Cole o código copiado abaixo e restaure o seu histórico.</p>
+                <textarea id="restoreCodeInput" rows="3" class="w-full bg-[var(--input-bg)] border border-[var(--border-color)] text-xs p-2 text-[var(--text-main)] rounded outline-none focus:border-[var(--neon-pink)] box-border" placeholder="Cole o código aqui..."></textarea>
+            </div>
+            <button onclick="window.restoreBackup()" class="w-full bg-[var(--neon-pink)] text-white font-bold py-3 rounded hover:opacity-80 transition-all shadow-[0_0_15px_rgba(255,42,109,0.3)]">
+                📥 RESTAURAR AGORA
+            </button>
+        </div>
+    </div>
+
+    <!-- Loot Box Modal -->
+    <div id="lootBoxModal" class="fixed inset-0 bg-black/95 hidden items-center justify-center z-50 p-4 backdrop-blur-lg flex-col">
+        <div id="lbChest" class="text-8xl sm:text-[150px] transition-all duration-300 select-none">📦</div>
+        
+        <div id="lbContent" class="hidden flex-col items-center w-full max-w-sm">
+            <p id="lbSpinnerText" class="text-[var(--neon-cyan)] font-gamer text-2xl mb-6 tracking-widest text-center animate-pulse">ROLETA GIRANDO...</p>
+            <div id="lbBox" class="bg-[var(--bg-card)] border-4 p-6 sm:p-8 rounded-3xl w-full text-center transition-all duration-300">
+                <div id="lbIcon" class="text-6xl sm:text-7xl mb-6 select-none">❓</div>
+                <div id="lbText" class="text-xl sm:text-2xl font-bold text-[var(--text-main)] leading-tight">Sorteando...</div>
+            </div>
+            
+            <div id="lbReveal" class="hidden flex-col items-center mt-8 w-full">
+                <h2 class="text-4xl font-gamer mb-2 text-center drop-shadow-lg">VOCÊ GANHOU!</h2>
+                <button onclick="window.closeLootBoxModal()" class="mt-6 w-full py-4 bg-[var(--bg-main)] text-[var(--text-main)] border-2 border-[var(--text-main)] font-bold text-xl rounded-xl hover:bg-[var(--text-main)] hover:text-[var(--bg-main)] transition-all shadow-[0_0_20px_rgba(255,255,255,0.3)]">
+                    COLETAR RECOMPENSA
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for end of day -->
+    <div id="endDayModal" class="fixed inset-0 bg-black/90 hidden items-center justify-center z-50 p-4 backdrop-blur-sm">
+        <div class="bg-[var(--bg-card)] border-2 border-[var(--neon-pink)] p-6 sm:p-8 rounded-2xl max-w-sm w-full text-center shadow-[0_0_40px_rgba(255,42,109,0.4)]">
+            <h2 class="text-3xl font-gamer neon-text-pink mb-2">DIA SALVO!</h2>
+            <p class="text-[var(--text-sec)] mb-4 text-sm">Progresso adicionado ao seu log.</p>
+            <div class="bg-[var(--bg-card-inner)] rounded-xl p-4 mb-6 border border-[var(--border-color)]">
+                <p class="text-5xl font-black neon-text-cyan mb-2" id="modalPoints">0 XP</p>
+                <p class="text-lg font-gamer" id="modalLevel">Nível</p>
+            </div>
+            <button onclick="window.closeModal()" class="w-full py-4 bg-[var(--neon-pink)] text-white font-bold rounded-xl hover:opacity-80 transition-colors text-lg shadow-[0_0_15px_var(--neon-pink)]">
+                OK, ATÉ AMANHÃ!
+            </button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // TEMA LOGIC
+        window.toggleTheme = function() {
+            currentThemeIndex = (currentThemeIndex + 1) % themes.length;
+            localStorage.setItem('lana_theme_index', currentThemeIndex);
+            document.body.className = themes[currentThemeIndex];
+            
+            let themeName = "Escuro";
+            if(themes[currentThemeIndex] === 'theme-light') themeName = "Claro";
+            if(themes[currentThemeIndex] === 'theme-pink') themeName = "Britney Diva 💅";
+            
+            showToast(`🎨 Tema alterado para: ${themeName}`);
+        }
+
+        const hasCloudEnv = typeof __firebase_config !== 'undefined';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let cloudDocRef = null;
+        let appId = typeof __app_id !== 'undefined' ? __app_id : 'lana-quest-app';
+
+        // FRASES TEMÁTICAS
+        const questQuotes = {
+            'treino': [
+                "Bumbum na nuca, Lana!", "O shape de milhões está em construção!", "Endorfina liberada com sucesso!",
+                "Foi na força do ódio, mas foi!", "Chora agora, ri na praia!", "Tá pago! A musa fitness tá on.",
+                "Preguiça 0 x 1 Lana.", "O bumbum na nuca não vem do sofá!", "Agachando até os problemas sumirem.",
+                "Mais forte que a sua melhor desculpa.", "Olha o muque dessa garota!", "Suada, porém vitoriosa.",
+                "Missão dada é missão cumprida. Tá pago!", "A deusa grega tá suando hoje.", "Um passo mais perto do corpo dos sonhos.",
+                "Sinta o poder das suas pernas!", "Aí sim! A saúde agradece.", "Focada no objetivo e no espelho.",
+                "Menos desculpas, mais músculos.", "Projeto verão o ano todo!", "Endorfina é a melhor maquiagem.",
+                "Só para quem tem foco de elite.", "Que orgulho dessa força de vontade!", "Seu corpo, seu templo.",
+                "O suor de hoje é a gostosura de amanhã.", "A gravidade tentou, mas você agachou e venceu!", "Fitness e fabulosa."
+            ],
+            'casa': [
+                "Paz de espírito tem cheiro de veja.", "Marie Kondo estaria orgulhosa de você.", "A fada da limpeza passou por aqui!",
+                "Nada como deitar com a casa arrumada.", "Sua casa, seu templo. Arrasou!", "O caos perdeu a batalha hoje.",
+                "Cinderela moderna tá on!", "Adeus, poeira! Olá, saúde mental.", "Louça lavada é terapia de graça.",
+                "Um ambiente limpo atrai coisas boas.", "Feng Shui ativado com sucesso.", "A rainha do lar atacou novamente.",
+                "Até o chão tá sorrindo de tão limpo.", "Casa limpa = Mente organizada.", "Você domina a arte da organização.",
+                "Onde a sujeira não tem vez.", "Lar doce, limpo e cheiroso lar.", "O esfregão é a sua varinha mágica.",
+                "Menos bagunça, mais produtividade.", "Ambiente de diva não tem poeira.", "Cada coisa em seu lugar, e paz no coração.",
+                "Zero louça na pia = Vitória garantida.", "Aspirando as más energias pra longe.", "Organização de milhões."
+            ],
+            'emprego': [
+                "O LinkedIn que lute com esse currículo!", "A CEO do próprio destino!", "Vaga dos sonhos sendo atraída em 3, 2, 1...",
+                "A jornada para os milhões começa aqui.", "Plantando os boletos pagos de amanhã.", "O 'sim' está cada vez mais perto!",
+                "Currículo de milhões disparado!", "Mulher de negócios fazendo acontecer.", "Networking em dia, sucesso à vista.",
+                "O mercado de trabalho não está pronto pra você.", "Um dia de luta, amanhã de glória.", "Mais um passo na escada do sucesso.",
+                "Seu talento é a sua melhor moeda.", "Focada na carreira e no contracheque.", "O e-mail foi enviado com pó de pirlimpimpim.",
+                "Oportunidades estão a caminho.", "Preparando o terreno para brilhar.", "Competência e foco, você tem de sobra.",
+                "As portas estão se abrindo, confia!", "Futura magnata em ação.", "O esforço silencioso faz barulho no futuro.",
+                "Sua determinação inspira o universo.", "A vaga certa está te esperando."
+            ],
+            'chines': [
+                "Ni hao, fluência!", "O cérebro tá fritando, mas tá crescendo!", "Desenhando seu futuro em mandarim.",
+                "Xie xie por não desistir!", "O dragão acordou! Poliglota em construção.", "Cada hanzi é um passo pro sucesso.",
+                "Sua inteligência é sem fronteiras.", "Abrindo as portas do Oriente.", "A pronúncia tá ficando chique!",
+                "Mandarim dominado aos pouquinhos.", "Seu foco em idiomas é admirável.", "A Ásia te espera de braços abertos.",
+                "Pinyin, hanzi e muito XP na conta.", "Expandindo horizontes e neurônios.", "Poliglota e poderosa.",
+                "Quem sabe chinês, domina o mundo.", "Estudo focado, mente afiada.", "A disciplina é o segredo do sucesso.",
+                "Você está reescrevendo o seu cérebro.", "O esforço de hoje é a fluência de amanhã.", "Dragão vermelho rugindo de orgulho."
+            ],
+            'refeicao': [
+                "A nutri chora de emoção!", "Saúde entra pela boca, gata!", "O corpo é seu templo, e a oferenda foi top.",
+                "Masterchef da vida saudável!", "Zero culpa, 100% energia.", "Comer bem é um ato de amor próprio.",
+                "Mais verde no prato, mais vida.", "Seu corpo está vibrando de alegria.", "Vitaminas ativadas com sucesso.",
+                "Sem industrializados, só beleza natural.", "Nutrida, focada e sem fome.", "Um prato colorido é um prato feliz.",
+                "A pele de milhões começa na cozinha.", "Comida de verdade para uma mulher de verdade.", "Energia que vem do prato direto pro dia.",
+                "O equilíbrio perfeito, arrasou!", "Saudável sem perder o charme.", "Sua imunidade agradece o carinho.",
+                "A escolha certa foi feita. Parabéns!", "Nutrição de elite para resultados de elite.", "Saboreando a saúde em cada garfada."
+            ],
+            'agua': [
+                "Nossa... hidrata e hidrata!", "Uma flor precisa de água pra brilhar!", "O rim chega a chorar de emoção!",
+                "Água: o segredo da pele de milhões.", "Beba água, não mande mensagem pro ex.", "Hidratada, focada e sem tempo para drama.",
+                "Até a sua pele tá agradecendo agora.", "Cacto não tem vez aqui, você é sereia!", "Água faz muito bem para a sua saúde.",
+                "Xixi transparente = Missão cumprida.", "A garrafinha secou, a saúde aumentou.", "Hidratação de diva.",
+                "Corpo de sereia precisa de água.", "Limpando as toxinas e as energias negativas.", "O elixir da beleza foi consumido.",
+                "Sua saúde fluindo como um rio.", "Hidratação é a regra número 1.", "O glow up vem de dentro pra fora.",
+                "Água geladinha, cérebro funcionando.", "Mais dois litros de pura vida.", "Gole por gole até bater a meta."
+            ]
+        };
+
+        const fallbackQuotes = [
+            "Aí sim, Lana! Um passo de cada vez.", "Lana, você é imparável!", "Mais XP pra conta, chefia!", 
+            "Arrasou! O foco tá lá no alto.", "Quem te segura hoje, Lana?", "Nível de productivity: Lendário!"
+        ];
+
+        const quests = [
+            { id: 'treino', icon: '🏋️‍♀️', title: 'Treino da Manhã', basePts: 30, bonusText: '+10 antes das 08h', bonusPts: 10, bonusType: 'check' },
+            { id: 'casa', icon: '🧹', title: '30 min de Casa', basePts: 20, bonusText: '+5 música/podcast', bonusPts: 5, bonusType: 'check' },
+            { id: 'emprego', icon: '💼', title: 'Bloco de Emprego', basePts: 40, bonusText: '+10 por CV enviado', bonusPts: 10, bonusType: 'number' },
+            { id: 'chines', icon: '🀄', title: 'Estudo de Chinês', basePts: 30, bonusText: '+20 lição atrasada', bonusPts: 20, bonusType: 'check' },
+            { id: 'refeicao', icon: '🥗', title: 'Refeição Saudável', basePts: 15, bonusText: '+10 se as 3 do dia ok', bonusPts: 10, bonusType: 'check' },
+            { id: 'agua', icon: '💧', title: 'Beber 2L de Água', basePts: 15, bonusText: '+5 se chegar a 3L', bonusPts: 5, bonusType: 'check' }
+        ];
+
+        // FUNÇÕES SEGURAS DE MEMÓRIA (BLINDAGEM)
+        function safeGetLocal(key, defaultValue) {
+            try {
+                const item = localStorage.getItem(key);
+                return item ? JSON.parse(item) : defaultValue;
+            } catch (e) {
+                return defaultValue;
+            }
+        }
+        function safeSetLocal(key, value) {
+            try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+        }
+
+        const todayStr = new Date().toLocaleDateString('pt-BR');
+        let savedTasksObj = safeGetLocal('lana_tasks_today', { date: '', tasks: {} });
+        let userBackupEmail = safeGetLocal('lana_backup_email', '');
+        
+        let initialTasks = {};
+        if (savedTasksObj.date === todayStr && Object.keys(savedTasksObj.tasks).length > 0) {
+            initialTasks = savedTasksObj.tasks;
+        } else {
+            quests.forEach(q => initialTasks[q.id] = { base: false, bonusVal: 0 });
+        }
+
+        let state = {
+            points: 0,
+            tasks: initialTasks,
+            history: safeGetLocal('lana_history', []),
+            dailyRewards: safeGetLocal('lana_daily_rewards', null)
+        };
+
+        const LEVELS = {
+            NONE: { name: 'Iniciante', color: '#45a29e', class: 'text-[var(--text-sec)]' },
+            BRONZE: { min: 50, name: 'Sobrevivente', color: '#cd7f32', class: 'lvl-bronze', icon: '🥉' },
+            SILVER: { min: 81, name: 'Em Ritmo', color: '#c0c0c0', class: 'lvl-silver', icon: '🥈' },
+            GOLD: { min: 131, name: 'Elite', color: '#ffd700', class: 'lvl-gold', icon: '🥇' }
+        };
+
+        const MAX_POINTS = 160;
+
+        const silverRewardPool = [
+            { icon: '📺', text: 'Série ou filme em casa' },
+            { icon: '💆‍♀️', text: 'Sessão de skincare relaxante' },
+            { icon: '😴', text: 'Dormir mais cedo hoje' },
+            { icon: '💆‍♂️', text: 'Massagem especial do Romcy' },
+            { icon: '🤡', text: 'Romcy contando piadas (Stand-up)' },
+            { icon: '🕺', text: 'Dancinha exclusiva do Romcy' }
+        ];
+
+        const goldRewardPool = [
+            { icon: '🏖️', text: 'Dia relaxante na praia' },
+            { icon: '🏊‍♀️', text: 'Mergulho na piscina / Hidromassagem' },
+            { icon: '🥾', text: 'Aventura na natureza: Fazer uma trilha' },
+            { icon: '🌴', text: 'Rolê especial pelo Rio de Janeiro' },
+            { icon: '🍔', text: 'Vale Restaurante, Delivery ou Lanchinhos' },
+            { icon: '🎤', text: 'Noite de cantoria: Vale Karaokê' },
+            { icon: '🛍️', text: 'Vale presentinho especial da Shopee' },
+            { icon: '👑', text: 'Combo Épico: Delivery + Filme' }
+        ];
+
+        // LÓGICA DE BACKUP E E-MAIL AUTOMÁTICO
+        window.openBackupModal = function() {
+            document.getElementById('backupModal').classList.remove('hidden');
+            document.getElementById('backupModal').classList.add('flex');
+            document.getElementById('backupCodeInput').value = '';
+            document.getElementById('restoreCodeInput').value = '';
+            document.getElementById('backupEmailInput').value = userBackupEmail;
+        }
+        
+        window.closeBackupModal = function() {
+            document.getElementById('backupModal').classList.add('hidden');
+            document.getElementById('backupModal').classList.remove('flex');
+        }
+
+        window.saveBackupEmail = function(email) {
+            userBackupEmail = email;
+            safeSetLocal('lana_backup_email', email);
+        }
+
+        window.getBackupCodeString = function() {
+            const dataToBackup = { v: 1, h: state.history, r: state.dailyRewards, t: savedTasksObj };
+            const jsonStr = JSON.stringify(dataToBackup);
+            return btoa(encodeURIComponent(jsonStr));
+        }
+
+        window.generateBackup = function() {
+            try {
+                document.getElementById('backupCodeInput').value = window.getBackupCodeString();
+            } catch (e) {
+                showToast("❌ Erro ao gerar o código!");
+            }
+        }
+        
+        window.copyBackup = function() {
+            const input = document.getElementById('backupCodeInput');
+            if(!input.value) window.generateBackup();
+            input.select();
+            document.execCommand('copy');
+            showToast("✅ CÓDIGO COPIADO!");
+        }
+        
+        window.restoreBackup = function() {
+            const code = document.getElementById('restoreCodeInput').value.trim();
+            if(!code) return showToast("⚠️ Cole um código válido!");
+            try {
+                const decodedStr = decodeURIComponent(atob(code));
+                const decoded = JSON.parse(decodedStr);
+                
+                if(decoded && decoded.v) {
+                    safeSetLocal('lana_history', decoded.h || []);
+                    safeSetLocal('lana_daily_rewards', decoded.r || null);
+                    safeSetLocal('lana_tasks_today', decoded.t || {date: '', tasks: {}});
+                    showToast("✅ PROGRESSO RESTAURADO!");
+                    setTimeout(() => location.reload(), 1500);
+                } else {
+                    throw new Error("Formato inválido");
+                }
+            } catch(e) {
+                showToast("❌ Código Inválido ou Corrompido!");
+            }
+        }
+
+        // LÓGICA DE CALENDÁRIO
+        let currentDateForCalendar = new Date();
+
+        window.openCalendar = function() {
+            document.getElementById('calendarModal').classList.remove('hidden');
+            document.getElementById('calendarModal').classList.add('flex');
+            currentDateForCalendar = new Date(); 
+            renderCalendar();
+        }
+        window.closeCalendar = function() {
+            document.getElementById('calendarModal').classList.add('hidden');
+            document.getElementById('calendarModal').classList.remove('flex');
+        }
+        window.changeMonth = function(offset) {
+            currentDateForCalendar.setMonth(currentDateForCalendar.getMonth() + offset);
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const year = currentDateForCalendar.getFullYear();
+            const month = currentDateForCalendar.getMonth();
+
+            const monthNames = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO", "NOVEMBRO", "DEZEMBRO"];
+            document.getElementById('calendarMonthYear').innerText = `${monthNames[month]} ${year}`;
+
+            const historyMap = {};
+            state.history.forEach(entry => {
+                const d = new Date(entry.date);
+                const dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+                if(!historyMap[dateStr] || entry.pts > historyMap[dateStr].pts) {
+                    historyMap[dateStr] = getCurrentLevelObj(entry.pts);
+                }
+            });
+
+            const grid = document.getElementById('calendarGrid');
+            grid.innerHTML = '';
+
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const realToday = new Date();
+            const realTodayStr = `${realToday.getFullYear()}-${String(realToday.getMonth()+1).padStart(2,'0')}-${String(realToday.getDate()).padStart(2,'0')}`;
+
+            for (let i = 0; i < firstDay; i++) {
+                grid.innerHTML += `<div class="aspect-square"></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+                const isToday = dateStr === realTodayStr;
+                const lvlObj = historyMap[dateStr];
+
+                let content = `<span class="text-sm font-bold opacity-40 text-[var(--text-main)]">${day}</span>`;
+                let borderClass = 'border-[var(--border-color)] bg-[var(--bg-card-inner)]';
+                let extraStyles = '';
+
+                if (lvlObj) {
+                    content = `<span class="text-2xl drop-shadow-md relative z-10" title="${lvlObj.name}">${lvlObj.icon}</span>`;
+                    if(lvlObj.name !== 'Iniciante') {
+                        borderClass = 'border-2';
+                        extraStyles = `border-color: ${lvlObj.color}; background-color: ${lvlObj.color}1A;`;
+                    }
+                }
+
+                if(isToday) borderClass = 'border-2 border-[var(--neon-pink)] bg-[var(--neon-pink)] bg-opacity-20';
+
+                grid.innerHTML += `
+                    <div class="aspect-square flex items-center justify-center rounded-lg border ${borderClass} relative overflow-hidden" style="${extraStyles}">
+                        ${isToday && !lvlObj ? `<span class="absolute top-0.5 right-1 text-[8px] text-[var(--neon-pink)] font-black">HOJE</span>` : ''}
+                        ${content}
+                        ${lvlObj ? `<span class="absolute bottom-0 right-0.5 text-[8px] text-[var(--text-main)] font-black opacity-30">${day}</span>` : ''}
+                    </div>
+                `;
+            }
+        }
+
+        function saveTasksLocally() {
+            savedTasksObj = { date: new Date().toLocaleDateString('pt-BR'), tasks: state.tasks };
+            safeSetLocal('lana_tasks_today', savedTasksObj);
+        }
+
+        function setupDailyRewards() {
+            if (!state.dailyRewards || state.dailyRewards.date !== todayStr) {
+                const randomSilver = silverRewardPool[Math.floor(Math.random() * silverRewardPool.length)];
+                const randomGold = goldRewardPool[Math.floor(Math.random() * goldRewardPool.length)];
+                state.dailyRewards = {
+                    date: todayStr, silver: randomSilver, gold: randomGold, silverOpened: false, goldOpened: false
+                };
+                safeSetLocal('lana_daily_rewards', state.dailyRewards);
+            } else {
+                if(state.dailyRewards.silverOpened === undefined) state.dailyRewards.silverOpened = false;
+                if(state.dailyRewards.goldOpened === undefined) state.dailyRewards.goldOpened = false;
+            }
+        }
+
+        async function initCloud() {
+            if (hasCloudEnv) {
+                try {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    document.getElementById('cloudStatus').innerText = "☁️ NUVEM ATIVA";
+                    document.getElementById('cloudStatus').className = "flex-1 text-[10px] sm:text-xs text-[var(--neon-cyan)] font-bold tracking-widest text-center px-2";
+
+                    onAuthStateChanged(auth, (user) => {
+                        if (user) {
+                            currentUser = user;
+                            cloudDocRef = doc(db, 'artifacts', appId, 'users', user.uid, 'data', 'historyDoc');
+                            onSnapshot(cloudDocRef, (docSnap) => {
+                                if (docSnap.exists()) {
+                                    state.history = docSnap.data().history || [];
+                                    safeSetLocal('lana_history', state.history);
+                                    renderLog();
+                                    checkIfSavedToday();
+                                    calculatePoints(); 
+                                }
+                            }, (err) => console.error("Erro nuvem:", err));
+                        }
+                    });
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                } catch (e) { console.error("Nuvem:", e); }
+            } else {
+                renderLog();
+                checkIfSavedToday();
+            }
+        }
+
+        async function saveToCloud() {
+            if (hasCloudEnv && currentUser && cloudDocRef) {
+                try { await setDoc(cloudDocRef, { history: state.history }); } 
+                catch (e) { console.error("Erro salvar:", e); }
+            }
+        }
+
+        function init() {
+            setupDailyRewards();
+            initCloud();
+            renderQuests();
+            calculatePoints();
+        }
+
+        function hasSavedToday() {
+            if (state.history.length === 0) return false;
+            const lastSaveDate = new Date(state.history[0].date);
+            const today = new Date();
+            return lastSaveDate.getDate() === today.getDate() &&
+                   lastSaveDate.getMonth() === today.getMonth() &&
+                   lastSaveDate.getFullYear() === today.getFullYear();
+        }
+
+        function checkIfSavedToday() {
+            const btn = document.getElementById('saveBtn');
+            if (hasSavedToday()) {
+                btn.disabled = true;
+                btn.innerText = "DIA JÁ SALVO ✓";
+                btn.className = "pointer-events-auto max-w-xl w-full py-4 rounded-xl font-gamer text-lg sm:text-xl bg-[var(--bg-main)] border-2 border-[var(--border-color)] text-[var(--text-sec)] opacity-50 cursor-not-allowed transition-all";
+            } else {
+                btn.disabled = false;
+                btn.innerText = "SALVAR DIA E DORMIR";
+                btn.className = "pointer-events-auto max-w-xl w-full py-4 rounded-xl font-gamer text-lg sm:text-xl bg-[var(--bg-main)] border-2 border-[var(--neon-cyan)] text-[var(--neon-cyan)] shadow-[0_0_15px_rgba(5,217,232,0.3)] active:bg-[var(--neon-cyan)] active:text-white transition-all";
+            }
+        }
+
+        function showToast(customMsg = null, questId = null) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            let msg = customMsg;
+            if (!msg) {
+                if (questId && questQuotes[questId]) {
+                    const pool = questQuotes[questId];
+                    msg = `✨ ${pool[Math.floor(Math.random() * pool.length)]}`;
+                } else {
+                    msg = `✨ ${fallbackQuotes[Math.floor(Math.random() * fallbackQuotes.length)]}`;
+                }
+            }
+
+            toast.className = 'toast bg-[var(--neon-pink)] text-white px-4 py-2 rounded-full font-bold shadow-[0_0_15px_var(--neon-pink)] text-sm sm:text-base mb-2 max-w-[90%] text-center z-50';
+            toast.innerText = msg;
+            container.appendChild(toast);
+            setTimeout(() => { if(container.contains(toast)) container.removeChild(toast); }, 3500);
+        }
+
+        function renderQuests() {
+            const container = document.getElementById('questList');
+            container.innerHTML = '';
+            
+            const isSaved = hasSavedToday();
+            
+            quests.forEach(quest => {
+                const currentTask = state.tasks[quest.id] || { base: false, bonusVal: 0 };
+                let bonusHTML = '';
+                if (quest.bonusType === 'check') {
+                    bonusHTML = `
+                        <label class="flex items-center gap-3 mt-3 p-3 bg-[var(--bg-card-inner)] rounded-lg border border-transparent transition-all ${isSaved ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer active:border-[var(--neon-cyan)]'}">
+                            <input type="checkbox" class="checkbox-custom !w-[22px] !h-[22px]" 
+                                onchange="window.updateBonus('${quest.id}', this.checked ? 1 : 0)" 
+                                id="bonus_${quest.id}" ${currentTask.bonusVal > 0 ? 'checked' : ''} ${isSaved ? 'disabled' : ''}>
+                            <span class="text-sm text-[var(--text-sec)] flex-1">${quest.bonusText}</span>
+                            <span class="text-[var(--neon-pink)] font-bold text-xs">+${quest.bonusPts} XP</span>
+                        </label>
+                    `;
+                } else if (quest.bonusType === 'number') {
+                    bonusHTML = `
+                        <div class="flex items-center gap-3 mt-3 p-3 bg-[var(--bg-card-inner)] rounded-lg ${isSaved ? 'opacity-50' : ''}">
+                            <input type="number" min="0" value="${currentTask.bonusVal}" class="input-cyber w-14 h-10 rounded-lg text-lg ${isSaved ? 'cursor-not-allowed' : ''}" 
+                                onchange="window.updateBonus('${quest.id}', this.value)" 
+                                oninput="window.updateBonus('${quest.id}', this.value)"
+                                id="bonus_${quest.id}" ${isSaved ? 'disabled' : ''}>
+                            <span class="text-sm text-[var(--text-sec)] flex-1">${quest.bonusText}</span>
+                            <span class="text-[var(--neon-pink)] font-bold text-xs">+${quest.bonusPts}/cd</span>
+                        </div>
+                    `;
+                }
+                const card = document.createElement('div');
+                card.className = `card-quest rounded-2xl p-4 sm:p-5 flex flex-col justify-between ${isSaved ? 'opacity-80' : ''}`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3 sm:gap-4 flex-1 min-w-0 ${isSaved ? 'opacity-70' : ''}">
+                            <div class="text-3xl sm:text-4xl bg-[var(--bg-card-inner)] p-2 rounded-xl border border-[var(--border-color)] flex items-center justify-center shrink-0">${quest.icon}</div>
+                            <div class="min-w-0 flex-1">
+                                <h3 class="font-bold text-base sm:text-lg text-[var(--text-main)] leading-tight break-words">${quest.title}</h3>
+                                <p class="text-xs sm:text-sm text-[var(--neon-cyan)] font-gamer mt-1">${quest.basePts} XP</p>
+                            </div>
+                        </div>
+                        <input type="checkbox" class="checkbox-custom" onchange="window.updateBase('${quest.id}', this.checked)" id="base_${quest.id}" ${currentTask.base ? 'checked' : ''} ${isSaved ? 'disabled' : ''}>
+                    </div>
+                    <div>${bonusHTML}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        window.updateBase = function(id, isChecked) {
+            if(hasSavedToday()) return; 
+            state.tasks[id].base = isChecked;
+            if(isChecked) showToast(null, id); 
+            saveTasksLocally();
+            calculatePoints();
+        }
+
+        window.updateBonus = function(id, val) {
+            if(hasSavedToday()) return; 
+            const oldVal = state.tasks[id].bonusVal;
+            const newVal = Number(val) || 0;
+            state.tasks[id].bonusVal = newVal;
+            if(newVal > oldVal) showToast(null, id); 
+            saveTasksLocally();
+            calculatePoints();
+        }
+
+        function calculatePoints() {
+            let total = 0;
+            quests.forEach(quest => {
+                const task = state.tasks[quest.id] || { base: false, bonusVal: 0 };
+                if (task.base) total += quest.basePts;
+                if (quest.bonusType === 'check' && task.bonusVal > 0) total += quest.bonusPts;
+                else if (quest.bonusType === 'number') total += (task.bonusVal * quest.bonusPts);
+            });
+            state.points = total;
+            updateUI();
+        }
+
+        function getCurrentLevelObj(pts) {
+            if (pts >= LEVELS.GOLD.min) return LEVELS.GOLD;
+            if (pts >= LEVELS.SILVER.min) return LEVELS.SILVER;
+            if (pts >= LEVELS.BRONZE.min) return LEVELS.BRONZE;
+            return LEVELS.NONE;
+        }
+
+        function getWeeklySilverCount() {
+            const today = new Date();
+            const dayOfWeek = today.getDay(); 
+            let monday = new Date(today);
+            if (dayOfWeek === 0) monday.setDate(today.getDate() - 6);
+            else monday.setDate(today.getDate() - (dayOfWeek - 1));
+            monday.setHours(0,0,0,0);
+            
+            let saturday = new Date(monday);
+            saturday.setDate(monday.getDate() + 5);
+            saturday.setHours(23,59,59,999);
+
+            let count = 0;
+            const countedDates = new Set(); 
+            state.history.forEach(entry => {
+                const entryDate = new Date(entry.date);
+                if (entryDate >= monday && entryDate <= saturday && entry.pts >= LEVELS.SILVER.min) {
+                    const dateStr = entryDate.toLocaleDateString('pt-BR');
+                    if (!countedDates.has(dateStr)) {
+                        count++;
+                        countedDates.add(dateStr);
+                    }
+                }
+            });
+            if (dayOfWeek !== 0 && state.points >= LEVELS.SILVER.min && !hasSavedToday()) {
+                 const todayStrCheck = new Date().toLocaleDateString('pt-BR');
+                 if (!countedDates.has(todayStrCheck)) count++;
+            }
+            return count;
+        }
+
+        let isSpinning = false;
+        let currentLootType = null;
+
+        window.openLootBox = function(type) {
+            if (isSpinning) return;
+            
+            const pool = type === 'silver' ? silverRewardPool : goldRewardPool;
+            const canOpenSilver = type === 'silver' && state.points >= LEVELS.SILVER.min && !state.dailyRewards.silverOpened;
+            const canOpenGold = type === 'gold' && state.points >= LEVELS.GOLD.min && !state.dailyRewards.goldOpened;
+
+            // Bloqueio extra ajustado: avisa apenas se tentar abrir um baú trancado/não conquistado após salvar
+            if (hasSavedToday() && !canOpenSilver && !canOpenGold) {
+                const isOpened = type === 'silver' ? state.dailyRewards.silverOpened : state.dailyRewards.goldOpened;
+                if (!isOpened) {
+                    showToast("⚠️ O dia já foi salvo! Volte amanhã para tentar novas recompensas.");
+                }
+                return;
+            }
+
+            if (canOpenSilver || canOpenGold) {
+                isSpinning = true;
+                currentLootType = type;
+                const color = type === 'silver' ? 'var(--silver)' : 'var(--gold)';
+                const glow = type === 'silver' ? 'rgba(192, 192, 192, 0.5)' : 'rgba(255, 215, 0, 0.5)';
+
+                const modal = document.getElementById('lootBoxModal');
+                const chest = document.getElementById('lbChest');
+                const content = document.getElementById('lbContent');
+                const rIcon = document.getElementById('lbIcon');
+                const rText = document.getElementById('lbText');
+                const reveal = document.getElementById('lbReveal');
+                const spinnerText = document.getElementById('lbSpinnerText');
+                const box = document.getElementById('lbBox');
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                
+                chest.innerText = '📦';
+                chest.className = 'text-8xl sm:text-[150px] transition-all duration-300 select-none';
+                chest.style.animation = 'shake 0.15s infinite';
+                chest.style.textShadow = 'none';
+                chest.classList.remove('hidden');
+                
+                content.classList.add('hidden');
+                reveal.classList.add('hidden');
+                box.style.borderColor = color;
+                box.style.boxShadow = 'none';
+                spinnerText.style.color = color;
+
+                setTimeout(() => {
+                    chest.innerText = '🎁';
+                    chest.className = 'text-9xl sm:text-[180px] animate-bounce transition-all duration-300 select-none';
+                    chest.style.animation = '';
+                    chest.style.textShadow = `0 0 80px ${glow}`;
+
+                    setTimeout(() => {
+                        chest.classList.add('hidden');
+                        content.classList.remove('hidden');
+                        content.classList.add('flex');
+
+                        const spinInterval = setInterval(() => {
+                            const randomItem = pool[Math.floor(Math.random() * pool.length)];
+                            rIcon.innerText = randomItem.icon;
+                            rText.innerText = randomItem.text;
+                            rText.style.color = '#fff';
+                        }, 80);
+
+                        setTimeout(() => {
+                            clearInterval(spinInterval);
+                            const finalPrize = state.dailyRewards[type];
+                            rIcon.innerText = finalPrize.icon;
+                            rText.innerText = finalPrize.text;
+                            rText.style.color = color;
+                            box.style.boxShadow = `0 0 50px ${glow}`;
+                            spinnerText.innerText = 'PRÊMIO REVELADO!';
+                            spinnerText.classList.remove('animate-pulse');
+                            
+                            reveal.classList.remove('hidden');
+                            reveal.classList.add('flex');
+                            reveal.querySelector('h2').style.color = color;
+
+                            if (type === 'silver') state.dailyRewards.silverOpened = true;
+                            if (type === 'gold') state.dailyRewards.goldOpened = true;
+                            safeSetLocal('lana_daily_rewards', state.dailyRewards);
+                            
+                        }, 3500);
+                    }, 1200);
+                }, 1500);
+            }
+        }
+
+        window.closeLootBoxModal = function() {
+            document.getElementById('lootBoxModal').classList.add('hidden');
+            document.getElementById('lootBoxModal').classList.remove('flex');
+            document.getElementById('lbSpinnerText').innerText = 'ROLETA GIRANDO...';
+            document.getElementById('lbSpinnerText').classList.add('animate-pulse');
+            isSpinning = false;
+            updateRewardsCard(getCurrentLevelObj(state.points));
+            showToast(currentLootType === 'silver' ? "✨ RECOMPENSA PRATA RESGATADA!" : "🔥 DROP ÉPICO RESGATADO!");
+        }
+
+        function updateUI() {
+            document.getElementById('totalPoints').innerText = state.points;
+            const currentLvl = getCurrentLevelObj(state.points);
+            const lvlEl = document.getElementById('currentLevel');
+            lvlEl.innerText = currentLvl.name;
+            lvlEl.className = `text-xl sm:text-2xl font-gamer ${currentLvl.class || 'text-[var(--text-sec)]'} leading-none`;
+
+            const bar = document.getElementById('progressBar');
+            const percent = Math.min((state.points / MAX_POINTS) * 100, 100);
+            bar.style.width = `${percent}%`;
+            bar.style.backgroundColor = currentLvl.color || 'var(--text-sec)';
+
+            updateRewardsCard(currentLvl);
+        }
+
+        function updateRewardsCard(currentLvl) {
+            const isSaved = hasSavedToday();
+            const elSilver = document.getElementById('rewardSilver');
+            const iconSilver = document.getElementById('iconSilver');
+            const txtSilver = document.getElementById('textSilver');
+            const stSilver = document.getElementById('statusSilver');
+            
+            if (state.dailyRewards.silverOpened) {
+                elSilver.className = `flex items-center gap-4 p-3 sm:p-4 rounded-xl border-2 transition-all ${isSaved ? 'opacity-80' : ''}`;
+                elSilver.style.backgroundColor = "rgba(192, 192, 192, 0.1)";
+                elSilver.style.borderColor = "var(--silver)";
+                elSilver.style.boxShadow = isSaved ? "none" : "0 0 15px rgba(192, 192, 192, 0.3)";
+                iconSilver.innerText = state.dailyRewards.silver.icon;
+                txtSilver.innerText = state.dailyRewards.silver.text;
+                txtSilver.className = "font-bold text-[var(--silver)] text-sm sm:text-base truncate";
+                document.getElementById('descSilver').innerText = "Recompensa diária conquistada!";
+                stSilver.innerText = "✓ DESBLOQUEADO";
+                stSilver.className = "text-[10px] sm:text-xs uppercase font-black text-[var(--silver)] mt-2";
+            } else if (state.points >= LEVELS.SILVER.min) {
+                elSilver.className = "flex items-center gap-4 p-3 sm:p-4 rounded-xl border-2 loot-box-ready transition-all";
+                elSilver.style.backgroundColor = ""; elSilver.style.borderColor = ""; elSilver.style.boxShadow = "";
+                iconSilver.innerText = "🎁";
+                txtSilver.innerText = "CAIXA PRATA LIBERADA!";
+                txtSilver.className = "font-black text-[var(--neon-cyan)] text-sm sm:text-base truncate";
+                document.getElementById('descSilver').innerText = "Toque para abrir sua recompensa.";
+                stSilver.innerText = "TOQUE PARA ABRIR";
+                stSilver.className = "text-[10px] sm:text-xs uppercase font-black text-[var(--neon-cyan)] mt-2";
+            } else {
+                elSilver.className = "flex items-center gap-4 p-3 sm:p-4 rounded-xl bg-[var(--bg-card-inner)] border border-[var(--border-color)] transition-all opacity-70";
+                elSilver.style.backgroundColor = ""; elSilver.style.borderColor = ""; elSilver.style.boxShadow = "";
+                iconSilver.innerText = "🔒";
+                txtSilver.innerText = "Caixa Prata Trancada";
+                txtSilver.className = "font-bold text-[var(--text-sec)] text-sm sm:text-base truncate";
+                document.getElementById('descSilver').innerText = isSaved ? "Dia encerrado." : "Chegue ao nível Prata para liberar.";
+                stSilver.innerText = isSaved ? "FINALIZADO" : `Faltam ${LEVELS.SILVER.min - state.points} XP`;
+                stSilver.className = "text-[10px] uppercase font-bold text-[var(--text-sec)] mt-2";
+            }
+
+            const elGold = document.getElementById('rewardGold');
+            const iconGold = document.getElementById('iconGold');
+            const txtGold = document.getElementById('textGold');
+            const stGold = document.getElementById('statusGold');
+
+            if (state.dailyRewards.goldOpened) {
+                elGold.className = `flex items-center gap-4 p-3 sm:p-4 rounded-xl border-2 transition-all ${isSaved ? 'opacity-80' : ''}`;
+                elGold.style.backgroundColor = "rgba(255, 215, 0, 0.1)";
+                elGold.style.borderColor = "var(--gold)";
+                elGold.style.boxShadow = isSaved ? "none" : "0 0 20px rgba(255, 215, 0, 0.4)";
+                iconGold.innerText = state.dailyRewards.gold.icon;
+                txtGold.innerText = state.dailyRewards.gold.text;
+                txtGold.className = "font-bold text-[var(--gold)] text-sm sm:text-base truncate";
+                document.getElementById('descGold').innerText = "Recompensa épica conquistada!";
+                stGold.innerText = "✓ DESBLOQUEADO";
+                stGold.className = "text-[10px] sm:text-xs uppercase font-black text-[var(--gold)] mt-2";
+            } else if (state.points >= LEVELS.GOLD.min) {
+                elGold.className = "flex items-center gap-4 p-3 sm:p-4 rounded-xl border-2 loot-box-ready transition-all";
+                elGold.style.backgroundColor = ""; elGold.style.borderColor = ""; elGold.style.boxShadow = "";
+                iconGold.innerText = "🎁";
+                txtGold.innerText = "CAIXA OURO LIBERADA!";
+                txtGold.className = "font-black text-[var(--neon-cyan)] text-sm sm:text-base truncate";
+                document.getElementById('descGold').innerText = "Toque para abrir seu drop épico.";
+                stGold.innerText = "TOQUE PARA ABRIR";
+                stGold.className = "text-[10px] sm:text-xs uppercase font-black text-[var(--neon-cyan)] mt-2";
+            } else {
+                elGold.className = "flex items-center gap-4 p-3 sm:p-4 rounded-xl bg-[var(--bg-card-inner)] border border-[var(--border-color)] transition-all opacity-70";
+                elGold.style.backgroundColor = ""; elGold.style.borderColor = ""; elGold.style.boxShadow = "";
+                iconGold.innerText = "🔒";
+                txtGold.innerText = "Caixa Ouro Trancada";
+                txtGold.className = "font-bold text-[var(--text-sec)] text-sm sm:text-base truncate";
+                document.getElementById('descGold').innerText = isSaved ? "Dia encerrado." : "Chegue ao nível Ouro para liberar.";
+                stGold.innerText = isSaved ? "FINALIZADO" : `Faltam ${LEVELS.GOLD.min - state.points} XP`;
+                stGold.className = "text-[10px] uppercase font-bold text-[var(--text-sec)] mt-2";
+            }
+
+            const elSunday = document.getElementById('rewardSunday');
+            const stSunday = document.getElementById('statusSunday');
+            const daysCount = getWeeklySilverCount();
+            const minDaysRequired = 5;
+
+            if (daysCount >= minDaysRequired) {
+                elSunday.className = `flex items-center gap-4 p-3 sm:p-4 rounded-xl border-2 transition-all ${isSaved ? 'opacity-80' : ''}`;
+                elSunday.style.backgroundColor = "rgba(176, 38, 255, 0.2)";
+                elSunday.style.borderColor = "var(--neon-purple)";
+                elSunday.style.boxShadow = isSaved ? "none" : "0 0 20px rgba(176, 38, 255, 0.4)";
+                stSunday.innerText = "🎉 SEMANA DOMINADA! VALE-DESCANSO GARANTIDO!";
+                stSunday.className = "text-[10px] sm:text-xs uppercase font-black text-[var(--neon-purple)] mt-2";
+            } else {
+                elSunday.className = "flex items-center gap-4 p-3 sm:p-4 rounded-xl bg-[var(--bg-card-inner)] border border-[var(--border-color)] opacity-70 transition-all";
+                elSunday.style.backgroundColor = ""; elSunday.style.borderColor = ""; elSunday.style.boxShadow = "";
+                stSunday.innerText = `Você tem ${daysCount}/${minDaysRequired} dias Prata/Ouro.`;
+                stSunday.className = "text-[10px] uppercase font-bold text-[var(--text-sec)] mt-2";
+            }
+        }
+
+        function renderLog() {
+            const logContainer = document.getElementById('historyLog');
+            logContainer.innerHTML = '';
+            if (state.history.length === 0) {
+                logContainer.innerHTML = '<p class="text-sm text-[var(--text-sec)] italic">Nenhum dia salvo ainda. Salve seu primeiro dia!</p>';
+                return;
+            }
+            state.history.slice(0, 10).forEach((entry, idx) => {
+                const lvlObj = getCurrentLevelObj(entry.pts);
+                const card = document.createElement('div');
+                card.className = "min-w-[100px] flex flex-col items-center justify-center p-3 rounded-xl border shrink-0 bg-[var(--bg-card-inner)] border-[var(--border-color)] transition-colors";
+                if (lvlObj.name !== 'Iniciante') {
+                    card.style.borderColor = lvlObj.color;
+                    card.style.backgroundColor = `${lvlObj.color}1A`;
+                }
+                const dateObj = new Date(entry.date);
+                const dayStr = dateObj.toLocaleDateString('pt-BR');
+                card.innerHTML = `
+                    <span class="text-2xl mb-1">${lvlObj.icon || '❌'}</span>
+                    <span class="text-xs font-bold text-[var(--text-main)]">${entry.pts} XP</span>
+                    <span class="text-[10px] text-[var(--text-sec)] mt-1">${dayStr}</span>
+                `;
+                logContainer.appendChild(card);
+            });
+        }
+
+        window.finishDay = async function() {
+            if (hasSavedToday()) return showToast("⚠️ Você já salvou o progresso de hoje!");
+            if (state.points === 0) return showToast("⚠️ Marque alguma missão para ganhar XP antes de salvar!");
+
+            const lvlObj = getCurrentLevelObj(state.points);
+            const today = new Date().toISOString();
+            
+            state.history.unshift({ date: today, pts: state.points });
+            if (state.history.length > 365) state.history.pop();
+            
+            safeSetLocal('lana_history', state.history);
+            await saveToCloud();
+
+            // Lógica do E-mail Automático
+            if (userBackupEmail && userBackupEmail.includes('@')) {
+                const bkpCode = window.getBackupCodeString();
+                const todayFormatted = new Date().toLocaleDateString('pt-BR');
+                const subject = encodeURIComponent(`LanaQuest Backup - ${todayFormatted}`);
+                const body = encodeURIComponent(`Olá Lana!\n\nAqui está o seu código de backup seguro do dia ${todayFormatted}.\nPara restaurar, copie todo o código abaixo e cole no menu de configurações do aplicativo:\n\n${bkpCode}\n\nContinue a arrasar!\nLanaQuest`);
+                
+                const mailtoLink = `mailto:${userBackupEmail}?subject=${subject}&body=${body}`;
+                
+                setTimeout(() => {
+                    window.location.href = mailtoLink;
+                }, 500);
+            }
+
+            document.getElementById('modalPoints').innerText = state.points + ' XP';
+            document.getElementById('modalLevel').innerText = `Rank: ${lvlObj.name}`;
+            document.getElementById('modalLevel').className = `text-2xl font-gamer ${lvlObj.class || 'text-[var(--text-sec)]'}`;
+            
+            document.getElementById('endDayModal').classList.remove('hidden');
+            document.getElementById('endDayModal').classList.add('flex');
+            
+            checkIfSavedToday();
+            renderQuests(); // Re-renderiza para aplicar estado desativado nos botões
+            renderLog();
+        }
+
+        window.closeModal = function() {
+            document.getElementById('endDayModal').classList.add('hidden');
+            document.getElementById('endDayModal').classList.remove('flex');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        init();
+
+    </script>
+</body>
+</html>
